@@ -123,8 +123,8 @@ func TestWeightedWeight1_ContextualShortCircuitSkipsResolve(t *testing.T) {
 				define viewer: [user]`)
 
 	f := &fakeResolver{}
-	ct := tuple.NewTupleKey("document:1", "viewer", "user:alice")
-	allowed, err := runWeight1(t, g, f, "document:1", "viewer", "user:alice", ct)
+	ct := tuple.NewTupleKey("document:2", "editor", "user:bob")
+	allowed, err := runWeight1(t, g, f, "document:2", "editor", "user:bob", ct)
 	require.NoError(t, err)
 	require.True(t, allowed)
 	require.Zero(t, f.calls, "resolver must not be called when a contextual tuple decides the check")
