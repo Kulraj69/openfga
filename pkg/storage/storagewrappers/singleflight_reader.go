@@ -10,6 +10,7 @@ import (
 
 	openfgav1 "github.com/openfga/api/proto/openfga/v1"
 
+	"github.com/openfga/openfga/internal/concurrency"
 	"github.com/openfga/openfga/pkg/server/config"
 	"github.com/openfga/openfga/pkg/storage"
 	"github.com/openfga/openfga/pkg/storage/adapter"
@@ -120,11 +121,7 @@ func (r *sfResolver) resolveWithOwnDeadline(
 	objectIDs []string,
 ) (res sfResult, err error) {
 	// DoChan re-panics on its own goroutine, which would crash the process.
-	defer func() {
-		if p := recover(); p != nil {
-			res, err = sfResult{}, fmt.Errorf("singleflight: Resolver panicked: %v", p)
-		}
-	}()
+	defer concurrency.RecoverFromPanic(&err)
 
 	// A derived context cannot outlive its parent's deadline, so remove deadline/cancellation and add our own.
 	rctx := context.WithoutCancel(ctx)

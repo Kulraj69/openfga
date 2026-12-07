@@ -471,7 +471,9 @@ func TestSingleflightResolverRecoversPanics(t *testing.T) {
 	follower := joinFollower(context.Background(), r)
 	close(release)
 
-	require.ErrorContains(t, receive(t, leader).err, "adapter bug")
+	leaderErr := receive(t, leader).err
+	require.ErrorContains(t, leaderErr, "adapter bug")
+	require.ErrorContains(t, leaderErr, "TestSingleflightResolverRecoversPanics", "the panic's stack is kept")
 	require.ErrorContains(t, receive(t, follower).err, "adapter bug")
 }
 
